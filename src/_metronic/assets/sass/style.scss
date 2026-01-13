@@ -1,0 +1,22 @@
+//
+// Theme style
+//
+
+// Initialize
+@import "init";
+
+// Components
+@import "./core/components/components";
+@import "components/components";
+
+// Layout
+@import "layout/layout";
+
+// Custom styles for ImageModal backdrop
+.image-modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.7) !important; /* Semi-transparent black */
+}
+
+.image-modal-dialog-transparent .modal-content {
+  background-color: rgba(0, 0, 0, 0.7) !important; /* Semi-transparent black */
+}

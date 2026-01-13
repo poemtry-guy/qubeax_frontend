@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main_layout}">
+<head>
+    <title>코드 관리</title>
+</head>
+<body>
+    <div layout:fragment="page_title">코드 관리</div>
+    <ul layout:fragment="breadcrumb" class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 my-0 pt-1">
+        <li class="breadcrumb-item text-muted"><a th:href="@{/dashboard}" class="text-muted text-hover-primary">Home</a></li>
+        <li class="breadcrumb-item"><span class="bullet bg-gray-400 w-5px h-2px"></span></li>
+        <li class="breadcrumb-item text-muted">시스템정보</li>
+        <li class="breadcrumb-item"><span class="bullet bg-gray-400 w-5px h-2px"></span></li>
+        <li class="breadcrumb-item text-dark">코드 관리</li>
+    </ul>
+
+    <div layout:fragment="content">
+        <div class="card mb-5">
+            <div class="card-header border-0 pt-6">
+                <div class="card-title">
+                    <div class="d-flex align-items-center position-relative my-1">
+                        <label for="disSelect" class="form-label w-100px">구분 (DIS)</label>
+                        <select class="form-select form-select-solid w-250px" id="disSelect" data-control="select2" data-placeholder="전체" data-minimum-results-for-search="Infinity">
+                            <option value=" ">전체</option>
+                            <option th:each="disCode : ${distinctDis}" th:value="${disCode.dis}" th:text="${disCode.name}" th:selected="${disCode.dis == selectedDis}"></option>
+                        </select>
+                    </div>
+                </div>
+            </div>        
+        </div>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">최상위 코드 관리</h3>
+                        <div class="card-toolbar">
+                            <button type="button" class="btn btn-icon btn-sm btn-primary" id="btnAddTopCode"><i class="ki-duotone ki-plus fs-2"></i></button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-row-dashed table-row-gray-300 align-middle gs-0 gy-4" id="topCodeTable">
+                                <thead>
+                                    <tr class="fw-bold text-muted">
+                                        <th>코드</th>
+                                        <th>코드명</th>
+                                        <th>순서</th>
+                                        <th class="text-end">작업</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="code : ${parentCodes}" data-dis="${code.dis}" data-cd="${code.cd}" data-pcd="${code.pcd}">
+                                        <td th:text="${code.cd}"></td>
+                                        <td th:text="${code.name}"></td>
+                                        <td th:text="${code.seq}"></td>
+                                        <td class="text-end">
+                                            <button type="button" class="btn btn-icon btn-sm btn-light-primary btn-edit-top" data-bs-toggle="modal" data-bs-target="#codeModal"><i class="ki-duotone ki-pencil fs-2"></i></button>
+                                            <button type="button" class="btn btn-icon btn-sm btn-light-danger btn-delete-top"><i class="ki-duotone ki-trash fs-2"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">중간 코드 관리 (<span id="selectedTopCodeName">선택 안됨</span>)</h3>
+                        <div class="card-toolbar">
+                            <button type="button" class="btn btn-icon btn-sm btn-primary" id="btnAddMiddleCode" disabled><i class="ki-duotone ki-plus fs-2"></i></button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-row-dashed table-row-gray-300 align-middle gs-0 gy-4" id="middleCodeTable">
+                                <thead>
+                                    <tr class="fw-bold text-muted">
+                                        <th>코드</th>
+                                        <th>코드명</th>
+                                        <th>순서</th>
+                                        <th class="text-end">작업</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Middle codes will be loaded here via AJAX -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">하위 코드 관리 (<span id="selectedMiddleCodeName">선택 안됨</span>)</h3>
+                        <div class="card-toolbar">
+                            <button type="button" class="btn btn-icon btn-sm btn-primary" id="btnAddChildCode" disabled><i class="ki-duotone ki-plus fs-2"></i></button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-row-dashed table-row-gray-300 align-middle gs-0 gy-4" id="childCodeTable">
+                                <thead>
+                                    <tr class="fw-bold text-muted">
+                                        <th>코드</th>
+                                        <th>코드명</th>
+                                        <th>순서</th>
+                                        <th>확장1</th>
+                                        <th>확장2</th>
+                                        <th class="text-end">작업</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Child codes will be loaded here via AJAX -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generic Code Modal -->
+        <div class="modal fade" id="codeModal" tabindex="-1" aria-labelledby="codeModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="codeModalLabel">코드 관리</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="codeForm">
+                            <input type="hidden" id="codeDis" name="dis">
+                            <input type="hidden" id="codePcd" name="pcd">
+                            <div class="mb-3">
+                                <label for="codeCd" class="form-label">코드</label>
+                                <input type="text" class="form-control" id="codeCd" name="cd" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="codeName" class="form-label">코드명</label>
+                                <input type="text" class="form-control" id="codeName" name="name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="codeSeq" class="form-label">순서</label>
+                                <input type="number" class="form-control" id="codeSeq" name="seq">
+                            </div>
+                            <div class="mb-3" id="ext1Field">
+                                <label for="codeExt1" class="form-label">확장1</label>
+                                <input type="text" class="form-control" id="codeExt1" name="ext1">
+                            </div>
+                            <div class="mb-3" id="ext2Field">
+                                <label for="codeExt2" class="form-label">확장2</label>
+                                <input type="text" class="form-control" id="codeExt2" name="ext2">
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                        <button type="button" class="btn btn-primary" id="btnSaveCode">저장</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <th:block layout:fragment="page_specific_external_js">
+        <script th:src="@{/assets/js/sys_code.js}"></script>
+    </th:block>
+</body>
+</html>
